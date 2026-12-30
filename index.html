@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,505 +7,111 @@
 <title>MISSION CONTROL — Space Agency Simulator</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800;900&display=swap');
-
-:root {
-  --bg:#070b16; --panel:#101827; --panel2:#141f31;
-  --line:#24334a; --text:#edf4ff; --muted:#8798b1;
-  --blue:#4da3ff; --cyan:#55e4e8; --green:#53dfa0;
-  --yellow:#ffd166; --red:#ff727e;
-}
-* {box-sizing:border-box}
-body {
-  margin:0; background:var(--bg); color:var(--text);
-  font-family:Inter,system-ui,sans-serif; min-height:100vh;
-}
-button,input,select {font:inherit}
-button {cursor:pointer}
-.topbar {
-  height:68px; display:flex; align-items:center; justify-content:space-between;
-  padding:0 5%; border-bottom:1px solid var(--line);
-  background:#090f1c; position:sticky; top:0; z-index:10;
-}
-.brand {display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:1.5px}
-.brand-icon {
-  width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#168cff,#53e4e8);
-  display:grid;place-items:center;color:#06111e;font-size:20px;
-}
-.brand small {display:block;color:var(--muted);font-size:9px;letter-spacing:2px;margin-top:3px}
-.status {font:11px 'DM Mono',monospace;color:var(--green);display:flex;gap:8px;align-items:center}
-.dot {width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 10px var(--green)}
-main {max-width:1250px;margin:auto;padding:30px 22px 100px}
-.hero {
-  border:1px solid #23436a;border-radius:20px;padding:28px;
-  background:radial-gradient(ellipse at 85% 30%,#153b65 0%,transparent 42%),
-  linear-gradient(120deg,#111d32,#0b1425);position:relative;overflow:hidden;
-}
-.hero:after {
-  content:"";position:absolute;width:230px;height:230px;border:1px solid #3e8ed455;
-  border-radius:50%;right:8%;top:-80px;box-shadow:0 0 0 24px #3e8ed410,0 0 0 50px #3e8ed408;
-}
-.eyebrow {font:11px 'DM Mono',monospace;color:var(--cyan);letter-spacing:2px}
-h1 {font-size:clamp(28px,5vw,48px);margin:12px 0 8px;letter-spacing:-1.5px}
-.hero p {color:#a8bad1;max-width:570px;line-height:1.6;margin:0}
-.hero-bottom {display:flex;align-items:center;gap:12px;margin-top:23px;flex-wrap:wrap;position:relative;z-index:1}
-.btn {
-  border:1px solid var(--line);background:#18263a;color:var(--text);
-  border-radius:9px;padding:11px 16px;font-weight:700;font-size:12px;
-}
-.btn.primary {background:linear-gradient(100deg,#258cff,#35c9e4);border:0;color:#04111f}
-.btn:hover {filter:brightness(1.15)}
-.stats {display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:18px 0 25px}
-.stat,.panel {
-  background:var(--panel);border:1px solid var(--line);border-radius:14px;
-}
-.stat {padding:17px}
-.stat-label {font-size:10px;color:var(--muted);letter-spacing:1.2px;text-transform:uppercase}
-.stat-value {font-size:25px;font-weight:800;margin-top:9px}
-.stat-sub {font-size:10px;color:var(--muted);margin-top:5px}
-.section-title {display:flex;align-items:center;justify-content:space-between;margin:28px 0 13px;gap:12px}
-.section-title h2 {font-size:16px;margin:0}
-.section-title span {font:10px 'DM Mono',monospace;color:var(--muted)}
-.layout {display:grid;grid-template-columns:1.15fr .85fr;gap:15px}
-.panel {padding:19px;min-width:0}
-.panel h3 {font-size:13px;margin:0 0 5px}
-.sub {font-size:11px;color:var(--muted);line-height:1.5}
-.system {
-  position:relative;height:320px;margin-top:12px;overflow:hidden;
-  border-radius:12px;background:radial-gradient(circle at center,#142a46 0%,#0b1425 65%,#080f1c 100%);
-}
-.sun {
-  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  width:43px;height:43px;border-radius:50%;
-  background:radial-gradient(circle,#fff3b0,#ff9c36 60%,#f56c24);
-  box-shadow:0 0 25px #ff9c75,0 0 55px #ff9c7544;
-}
-.orbit {
-  position:absolute;left:50%;top:50%;border:1px solid #6686a044;
-  border-radius:50%;transform:translate(-50%,-50%);
-}
-.planet {
-  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  border:0;border-radius:50%;padding:0;z-index:2;
-  box-shadow:0 0 13px #0008;
-}
-.planet.selected {outline:2px solid white;outline-offset:4px}
-.planet-label {
-  position:absolute;left:50%;top:calc(50% + 15px);transform:translateX(-50%);
-  font:9px 'DM Mono',monospace;color:#c5d6ec;white-space:nowrap;pointer-events:none;
-}
-.planet-info {display:flex;justify-content:space-between;align-items:center;margin-top:13px;gap:10px}
-.planet-info strong {font-size:14px}
-.planet-info p {margin:4px 0 0;color:var(--muted);font-size:11px}
-.field {margin-top:15px}
-.field label {display:block;font-size:10px;color:var(--muted);margin-bottom:7px;text-transform:uppercase;letter-spacing:1px}
-.field input,.field select {
-  width:100%;padding:12px;background:#0a1322;border:1px solid var(--line);
-  color:var(--text);border-radius:8px;outline:none;
-}
-.field input:focus,.field select:focus {border-color:var(--blue)}
-.form-grid {display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.full {grid-column:1/-1}
-.launch-cost {display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin:15px 0}
-.launch-cost strong {color:var(--yellow)}
-.wide {width:100%}
-.mission-list,.fleet-list,.log-list {display:grid;gap:9px}
-.mission,.ship,.log-entry {
-  padding:13px;background:#0c1524;border:1px solid #1d2c40;border-radius:10px;
-}
-.mission-top,.ship-top {display:flex;justify-content:space-between;align-items:center;gap:8px}
-.mission strong,.ship strong {font-size:12px}
-.mission small,.ship small {display:block;color:var(--muted);font-size:10px;margin-top:5px}
-.tag {font:9px 'DM Mono',monospace;padding:5px 7px;border-radius:5px;background:#18344a;color:var(--cyan)}
-.tag.done {background:#153b30;color:var(--green)}
-.tag.wait {background:#40351c;color:var(--yellow)}
-.progress {height:5px;background:#1e2c40;border-radius:9px;margin-top:12px;overflow:hidden}
-.progress span {display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:9px}
-.mission-actions {display:flex;gap:7px;margin-top:11px;flex-wrap:wrap}
-.small-btn {font-size:10px;padding:7px 10px;border-radius:6px;background:#1a2a40;color:var(--text);border:1px solid var(--line)}
-.small-btn:disabled {opacity:.4;cursor:not-allowed}
-.two-col {display:grid;grid-template-columns:1fr 1fr;gap:15px}
-.research-item {
-  display:flex;justify-content:space-between;gap:12px;align-items:center;
-  padding:12px 0;border-bottom:1px solid var(--line);
-}
-.research-item:last-child {border:0}
-.research-item strong {font-size:11px}
-.research-item p {font-size:10px;color:var(--muted);margin:5px 0 0;line-height:1.4}
-.research-item button {white-space:nowrap}
-.log-entry {font:10px 'DM Mono',monospace;color:#a7bdd5;line-height:1.6}
-.log-entry b {color:var(--cyan);font-weight:500}
-.empty {padding:22px;text-align:center;color:var(--muted);font-size:11px}
-.footer {text-align:center;color:#60728a;font:9px 'DM Mono',monospace;margin-top:35px;letter-spacing:1px}
-.tabs {display:flex;gap:7px;flex-wrap:wrap}
-.tab {background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:7px;padding:8px 11px;font-size:10px}
-.tab.active {background:#173654;border-color:#317fc2;color:#fff}
-.notice {display:none;padding:12px;border-radius:9px;background:#15372f;color:var(--green);font-size:11px;margin-top:12px}
-.notice.show {display:block}
-@media(max-width:760px) {
-  main {padding:18px 13px 90px}
-  .topbar {padding:0 14px;height:60px}
-  .brand {font-size:12px}
-  .hero {padding:21px}
-  .stats {grid-template-columns:1fr 1fr;gap:9px}
-  .stat {padding:13px}
-  .stat-value {font-size:21px}
-  .layout,.two-col {grid-template-columns:1fr}
-  .system {height:290px}
-}
-@media(max-width:390px) {
-  .form-grid {grid-template-columns:1fr}
-  .full {grid-column:auto}
-  .status {font-size:9px}
-}
+:root{--bg:#070b16;--panel:#101827;--line:#24334a;--text:#edf4ff;--muted:#8798b1;--blue:#4da3ff;--cyan:#55e4e8;--green:#53dfa0;--yellow:#ffd166}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer}.topbar{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 5%;border-bottom:1px solid var(--line);background:#090f1c;position:sticky;top:0;z-index:10}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:1.5px}.brand-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#168cff,#53e4e8);display:grid;place-items:center;color:#06111e;font-size:20px}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px;margin-top:3px}
+.status{font:11px 'DM Mono',monospace;color:var(--green);display:flex;gap:8px;align-items:center}.dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 10px var(--green)}
+main{max-width:1250px;margin:auto;padding:30px 22px 110px}.hero{border:1px solid #23436a;border-radius:20px;padding:28px;background:radial-gradient(ellipse at 85% 30%,#153b65 0%,transparent 42%),linear-gradient(120deg,#111d32,#0b1425);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:230px;height:230px;border:1px solid #3e8ed455;border-radius:50%;right:8%;top:-80px;box-shadow:0 0 0 24px #3e8ed410,0 0 0 50px #3e8ed408}
+.eyebrow{font:11px 'DM Mono',monospace;color:var(--cyan);letter-spacing:2px}h1{font-size:clamp(28px,5vw,48px);margin:12px 0 8px;letter-spacing:-1.5px}.hero p{color:#a8bad1;max-width:570px;line-height:1.6;margin:0}.hero-bottom{display:flex;align-items:center;gap:12px;margin-top:23px;flex-wrap:wrap;position:relative;z-index:1}
+.btn{border:1px solid var(--line);background:#18263a;color:var(--text);border-radius:9px;padding:11px 16px;font-weight:700;font-size:12px}.btn.primary{background:linear-gradient(100deg,#258cff,#35c9e4);border:0;color:#04111f}.btn:hover{filter:brightness(1.15)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:18px 0 25px}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px}.stat{padding:17px}.stat-label{font-size:10px;color:var(--muted);letter-spacing:1.2px;text-transform:uppercase}.stat-value{font-size:25px;font-weight:800;margin-top:9px}.stat-sub{font-size:10px;color:var(--muted);margin-top:5px}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:28px 0 13px;gap:12px}.section-title h2{font-size:16px;margin:0}.section-title span{font:10px 'DM Mono',monospace;color:var(--muted)}.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:15px}.panel{padding:19px;min-width:0}.panel h3{font-size:13px;margin:0 0 5px}.sub{font-size:11px;color:var(--muted);line-height:1.5}
+.system{position:relative;height:320px;margin-top:12px;overflow:hidden;border-radius:12px;background:radial-gradient(circle at center,#142a46 0%,#0b1425 65%,#080f1c 100%)}.sun{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:43px;height:43px;border-radius:50%;background:radial-gradient(circle,#fff3b0,#ff9c36 60%,#f56c24);box-shadow:0 0 25px #ff9c75,0 0 55px #ff9c7544}.orbit{position:absolute;left:50%;top:50%;border:1px solid #6686a044;border-radius:50%;transform:translate(-50%,-50%)}.planet{position:absolute;transform:translate(-50%,-50%);border:0;border-radius:50%;padding:0;z-index:2;box-shadow:0 0 13px #0008}.planet.selected{outline:2px solid white;outline-offset:4px}.planet-label{position:absolute;transform:translateX(-50%);font:9px 'DM Mono',monospace;color:#c5d6ec;white-space:nowrap;pointer-events:none}.planet-info{display:flex;justify-content:space-between;align-items:center;margin-top:13px;gap:10px}.planet-info strong{font-size:14px}.planet-info p{margin:4px 0 0;color:var(--muted);font-size:11px}
+.field{margin-top:15px}.field label{display:block;font-size:10px;color:var(--muted);margin-bottom:7px;text-transform:uppercase;letter-spacing:1px}.field input,.field select{width:100%;padding:12px;background:#0a1322;border:1px solid var(--line);color:var(--text);border-radius:8px;outline:none}.field input:focus,.field select:focus{border-color:var(--blue)}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.full{grid-column:1/-1}.launch-cost{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin:15px 0}.launch-cost strong{color:var(--yellow)}.wide{width:100%}
+.mission-list,.fleet-list,.log-list{display:grid;gap:9px}.mission,.ship,.log-entry{padding:13px;background:#0c1524;border:1px solid #1d2c40;border-radius:10px}.mission-top,.ship-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.mission strong,.ship strong{font-size:12px}.mission small,.ship small{display:block;color:var(--muted);font-size:10px;margin-top:5px}.tag{font:9px 'DM Mono',monospace;padding:5px 7px;border-radius:5px;background:#18344a;color:var(--cyan)}.tag.done{background:#153b30;color:var(--green)}.tag.wait{background:#40351c;color:var(--yellow)}.progress{height:5px;background:#1e2c40;border-radius:9px;margin-top:12px;overflow:hidden}.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:9px}.mission-actions{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap}.small-btn{font-size:10px;padding:7px 10px;border-radius:6px;background:#1a2a40;color:var(--text);border:1px solid var(--line)}.small-btn:disabled{opacity:.4;cursor:not-allowed}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:15px}.research-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.research-item:last-child{border:0}.research-item strong{font-size:11px}.research-item p{font-size:10px;color:var(--muted);margin:5px 0 0;line-height:1.4}.research-item button{white-space:nowrap}.log-entry{font:10px 'DM Mono',monospace;color:#a7bdd5;line-height:1.6}.log-entry b{color:var(--cyan);font-weight:500}.empty{padding:22px;text-align:center;color:var(--muted);font-size:11px}.footer{text-align:center;color:#60728a;font:9px 'DM Mono',monospace;margin-top:35px;letter-spacing:1px}.notice{display:none;padding:12px;border-radius:9px;background:#15372f;color:var(--green);font-size:11px;margin-top:12px}.notice.show{display:block}
+#audioConsole{position:fixed;bottom:16px;right:13px;z-index:99;display:flex;align-items:center;gap:10px;padding:10px 13px;border:1px solid #31577a;border-radius:12px;background:#101d30ee;box-shadow:0 5px 25px #0008;backdrop-filter:blur(10px)}#musicToggle{background:transparent;border:0;color:var(--cyan);font-size:11px;font-weight:800;cursor:pointer}#volumeControl{width:75px;accent-color:var(--cyan)}
+@media(max-width:760px){main{padding:18px 13px 100px}.topbar{padding:0 14px;height:60px}.brand{font-size:12px}.hero{padding:21px}.stats{grid-template-columns:1fr 1fr;gap:9px}.stat{padding:13px}.stat-value{font-size:21px}.layout,.two-col{grid-template-columns:1fr}.system{height:290px}}
+@media(max-width:390px){.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.status{font-size:9px}#audioConsole{right:8px;bottom:8px}}
 </style>
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">
-    <div class="brand-icon">✦</div>
-    <div>MISSION CONTROL<small>INDEPENDENT SPACE AGENCY</small></div>
-  </div>
-  <div class="status"><span class="dot"></span> SYSTEMS ONLINE</div>
-</header>
-
+<header class="topbar"><div class="brand"><div class="brand-icon">✦</div><div>MISSION CONTROL<small>INDEPENDENT SPACE AGENCY</small></div></div><div class="status"><span class="dot"></span> SYSTEMS ONLINE</div></header>
 <main>
-<section class="hero">
-  <div class="eyebrow">SPACE PROGRAM // COMMAND CENTER</div>
-  <h1>Beyond the<br>known horizon.</h1>
-  <p>Build your space program, develop spacecraft, fund research, and send missions across the solar system. Your agency starts now.</p>
-  <div class="hero-bottom">
-    <button class="btn primary" onclick="goTo('launch')">＋ PLAN A MISSION</button>
-    <button class="btn" onclick="goTo('solar')">EXPLORE SOLAR SYSTEM</button>
-  </div>
-</section>
-
+<section class="hero"><div class="eyebrow">SPACE PROGRAM // COMMAND CENTER</div><h1>Beyond the<br>known horizon.</h1><p>Build your space program, develop spacecraft, fund research, and send missions across the solar system. Your agency starts now.</p><div class="hero-bottom"><button class="btn primary" onclick="goTo('launch')">＋ PLAN A MISSION</button><button class="btn" onclick="goTo('solar')">EXPLORE SOLAR SYSTEM</button></div></section>
 <section class="stats">
-  <div class="stat"><div class="stat-label">Agency funds</div><div class="stat-value" id="funds">$100M</div><div class="stat-sub">Available budget</div></div>
-  <div class="stat"><div class="stat-label">Missions launched</div><div class="stat-value" id="launched">0</div><div class="stat-sub">Total program launches</div></div>
-  <div class="stat"><div class="stat-label">Successful missions</div><div class="stat-value" id="success">0</div><div class="stat-sub">Completed objectives</div></div>
-  <div class="stat"><div class="stat-label">Research level</div><div class="stat-value" id="level">1</div><div class="stat-sub">Agency technology</div></div>
+<div class="stat"><div class="stat-label">Agency funds</div><div class="stat-value" id="funds">$100M</div><div class="stat-sub">Available budget</div></div>
+<div class="stat"><div class="stat-label">Missions launched</div><div class="stat-value" id="launched">0</div><div class="stat-sub">Total program launches</div></div>
+<div class="stat"><div class="stat-label">Successful missions</div><div class="stat-value" id="success">0</div><div class="stat-sub">Completed objectives</div></div>
+<div class="stat"><div class="stat-label">Research level</div><div class="stat-value" id="level">1</div><div class="stat-sub">Agency technology</div></div>
 </section>
-
-<div class="section-title" id="solar">
-  <h2>Solar system explorer</h2><span>SELECT A DESTINATION</span>
-</div>
-<div class="panel">
-  <div class="sub">Select a world to inspect it and make it your next mission destination.</div>
-  <div class="system" id="system">
-    <div class="orbit" style="width:95px;height:95px"></div>
-    <div class="orbit" style="width:145px;height:145px"></div>
-    <div class="orbit" style="width:195px;height:195px"></div>
-    <div class="orbit" style="width:245px;height:245px"></div>
-    <div class="orbit" style="width:295px;height:295px"></div>
-    <div class="sun"></div>
-    <button class="planet" data-world="Mercury" style="width:9px;height:9px;background:#a8a29e;left:50%;top:35%" aria-label="Mercury"></button>
-    <span class="planet-label" style="left:50%;top:34%">Mercury</span>
-    <button class="planet" data-world="Venus" style="width:15px;height:15px;background:#e6b86c;left:64%;top:50%" aria-label="Venus"></button>
-    <span class="planet-label" style="left:64%;top:53%">Venus</span>
-    <button class="planet" data-world="Earth" style="width:16px;height:16px;background:#398de9;left:50%;top:17%" aria-label="Earth"></button>
-    <span class="planet-label" style="left:50%;top:19%">Earth</span>
-    <button class="planet" data-world="Moon" style="width:8px;height:8px;background:#d8dce4;left:54%;top:15%" aria-label="Moon"></button>
-    <span class="planet-label" style="left:56%;top:11%">Moon</span>
-    <button class="planet" data-world="Mars" style="width:13px;height:13px;background:#d96b4f;left:50%;top:2%" aria-label="Mars"></button>
-    <span class="planet-label" style="left:50%;top:3%">Mars</span>
-    <button class="planet" data-world="Jupiter" style="width:29px;height:29px;background:#c89a72;left:28%;top:50%" aria-label="Jupiter"></button>
-    <span class="planet-label" style="left:28%;top:56%">Jupiter</span>
-    <button class="planet" data-world="Saturn" style="width:25px;height:25px;background:#d9c18b;left:50%;top:96%" aria-label="Saturn"></button>
-    <span class="planet-label" style="left:50%;top:91%">Saturn</span>
-    <button class="planet" data-world="Europa" style="width:9px;height:9px;background:#d8c8a8;left:72%;top:50%" aria-label="Europa"></button>
-    <span class="planet-label" style="left:72%;top:53%">Europa</span>
-  </div>
-  <div class="planet-info">
-    <div><strong id="worldName">Earth</strong><p id="worldDescription">Our home world. The starting point of exploration.</p></div>
-    <button class="btn primary" onclick="chooseDestination()">SELECT DESTINATION</button>
-  </div>
-</div>
-
+<div class="section-title" id="solar"><h2>Solar system explorer</h2><span>SELECT A DESTINATION</span></div>
+<div class="panel"><div class="sub">Select a world to inspect it and make it your next mission destination.</div>
+<div class="system" id="system">
+<div class="orbit" style="width:95px;height:95px"></div><div class="orbit" style="width:145px;height:145px"></div><div class="orbit" style="width:195px;height:195px"></div><div class="orbit" style="width:245px;height:245px"></div><div class="orbit" style="width:295px;height:295px"></div><div class="sun"></div>
+<button class="planet" data-world="Mercury" style="width:9px;height:9px;background:#a8a29e;left:50%;top:35%" aria-label="Mercury"></button><span class="planet-label" style="left:50%;top:34%">Mercury</span>
+<button class="planet" data-world="Venus" style="width:15px;height:15px;background:#e6b86c;left:64%;top:50%" aria-label="Venus"></button><span class="planet-label" style="left:64%;top:53%">Venus</span>
+<button class="planet" data-world="Earth" style="width:16px;height:16px;background:#398de9;left:50%;top:17%" aria-label="Earth"></button><span class="planet-label" style="left:50%;top:19%">Earth</span>
+<button class="planet" data-world="Moon" style="width:8px;height:8px;background:#d8dce4;left:54%;top:15%" aria-label="Moon"></button><span class="planet-label" style="left:56%;top:11%">Moon</span>
+<button class="planet" data-world="Mars" style="width:13px;height:13px;background:#d96b4f;left:50%;top:2%" aria-label="Mars"></button><span class="planet-label" style="left:50%;top:3%">Mars</span>
+<button class="planet" data-world="Jupiter" style="width:29px;height:29px;background:#c89a72;left:28%;top:50%" aria-label="Jupiter"></button><span class="planet-label" style="left:28%;top:56%">Jupiter</span>
+<button class="planet" data-world="Saturn" style="width:25px;height:25px;background:#d9c18b;left:50%;top:96%" aria-label="Saturn"></button><span class="planet-label" style="left:50%;top:91%">Saturn</span>
+<button class="planet" data-world="Europa" style="width:9px;height:9px;background:#d8c8a8;left:72%;top:50%" aria-label="Europa"></button><span class="planet-label" style="left:72%;top:53%">Europa</span>
+</div><div class="planet-info"><div><strong id="worldName">Earth</strong><p id="worldDescription">Our home world. The starting point of exploration.</p></div><button class="btn primary" onclick="chooseDestination()">SELECT DESTINATION</button></div></div>
 <div class="section-title" id="launch"><h2>Mission launch center</h2><span>FLIGHT PLANNING</span></div>
-<div class="layout">
-  <div class="panel">
-    <h3>Configure your mission</h3>
-    <div class="sub">Choose a destination and mission profile.</div>
-    <div class="form-grid">
-      <div class="field full"><label>Mission name</label><input id="missionName" maxlength="28" placeholder="e.g. Horizon One"></div>
-      <div class="field"><label>Destination</label><select id="destination">
-        <option>Moon</option><option>Mars</option><option>Venus</option><option>Jupiter</option><option>Saturn</option><option>Europa</option><option>Earth</option><option>Mercury</option>
-      </select></div>
-      <div class="field"><label>Mission type</label><select id="missionType">
-        <option>Scientific Survey</option><option>Orbital Research</option><option>Landing Expedition</option><option>Resource Study</option><option>Deep Space Probe</option>
-      </select></div>
-      <div class="field full"><label>Spacecraft</label><select id="spacecraft"></select></div>
-    </div>
-    <div class="launch-cost"><span>Launch cost</span><strong id="launchCost">$10M</strong></div>
-    <button class="btn primary wide" onclick="launchMission()">INITIATE LAUNCH SEQUENCE →</button>
-    <div class="notice" id="launchNotice"></div>
-  </div>
-  <div class="panel">
-    <h3>Mission status</h3>
-    <div class="sub">Your active operations.</div>
-    <div class="mission-list" id="activeMissions" style="margin-top:14px">
-      <div class="empty">No missions yet. Plan your first expedition.</div>
-    </div>
-  </div>
-</div>
-
-<div class="section-title" id="fleet"><h2>Spacecraft fleet</h2><span>VEHICLE INVENTORY</span></div>
-<div class="panel">
-  <div class="fleet-list" id="fleetList"></div>
-</div>
-
+<div class="layout"><div class="panel"><h3>Configure your mission</h3><div class="sub">Choose a destination and mission profile.</div><div class="form-grid">
+<div class="field full"><label>Mission name</label><input id="missionName" maxlength="28" placeholder="e.g. Horizon One"></div>
+<div class="field"><label>Destination</label><select id="destination"><option>Moon</option><option>Mars</option><option>Venus</option><option>Jupiter</option><option>Saturn</option><option>Europa</option><option>Earth</option><option>Mercury</option></select></div>
+<div class="field"><label>Mission type</label><select id="missionType"><option>Scientific Survey</option><option>Orbital Research</option><option>Landing Expedition</option><option>Resource Study</option><option>Deep Space Probe</option></select></div>
+<div class="field full"><label>Spacecraft</label><select id="spacecraft"></select></div></div>
+<div class="launch-cost"><span>Launch cost</span><strong id="launchCost">$10M</strong></div><button class="btn primary wide" onclick="launchMission()">INITIATE LAUNCH SEQUENCE →</button><div class="notice" id="launchNotice"></div></div>
+<div class="panel"><h3>Mission status</h3><div class="sub">Your active operations.</div><div class="mission-list" id="activeMissions" style="margin-top:14px"><div class="empty">No missions yet. Plan your first expedition.</div></div></div></div>
+<div class="section-title" id="fleet"><h2>Spacecraft fleet</h2><span>VEHICLE INVENTORY</span></div><div class="panel"><div class="fleet-list" id="fleetList"></div></div>
 <div class="section-title" id="research"><h2>Research & development</h2><span>TECHNOLOGY PROGRAM</span></div>
-<div class="two-col">
-  <div class="panel">
-    <h3>Research projects</h3>
-    <div class="sub">Invest agency funds to improve mission capabilities.</div>
-    <div id="researchList"></div>
-  </div>
-  <div class="panel">
-    <h3>Agency progress</h3>
-    <div class="sub">Your program's development milestones.</div>
-    <div style="margin-top:20px">
-      <div class="mission-top"><span class="sub">Technology level</span><strong id="levelLabel">Level 1</strong></div>
-      <div class="progress"><span id="levelProgress" style="width:0%"></span></div>
-      <p class="sub" id="levelHint" style="margin-top:12px">Complete missions and fund research to advance.</p>
-    </div>
-    <div style="margin-top:22px">
-      <div class="mission-top"><span class="sub">Mission success rate</span><strong id="successRate">0%</strong></div>
-      <div class="progress"><span id="successProgress" style="width:0%"></span></div>
-    </div>
-    <div style="margin-top:22px">
-      <div class="mission-top"><span class="sub">Total funds earned</span><strong id="earned">$0M</strong></div>
-      <div class="mission-top" style="margin-top:10px"><span class="sub">Total funds spent</span><strong id="spent">$0M</strong></div>
-    </div>
-  </div>
-</div>
-
-<div class="section-title" id="log"><h2>Operations log</h2><span>AGENCY RECORD</span></div>
-<div class="panel">
-  <div class="mission-top" style="margin-bottom:13px">
-    <div class="sub">A record of important agency events.</div>
-    <button class="small-btn" onclick="exportLog()">EXPORT LOG ↓</button>
-  </div>
-  <div class="log-list" id="logList"></div>
-</div>
-
-<div class="section-title"><h2>Program settings</h2><span>LOCAL SAVE DATA</span></div>
-<div class="panel">
-  <div class="mission-top">
-    <div><h3>Agency data</h3><div class="sub">Your progress is saved in this browser on this device.</div></div>
-    <button class="small-btn" onclick="resetGame()">RESET PROGRAM</button>
-  </div>
-</div>
-
-<div class="footer">MISSION CONTROL SIMULATOR // FICTIONAL SPACE AGENCY // VERSION 1.0</div>
+<div class="two-col"><div class="panel"><h3>Research projects</h3><div class="sub">Invest agency funds to improve mission capabilities.</div><div id="researchList"></div></div>
+<div class="panel"><h3>Agency progress</h3><div class="sub">Your program's development milestones.</div>
+<div style="margin-top:20px"><div class="mission-top"><span class="sub">Technology level</span><strong id="levelLabel">Level 1</strong></div><div class="progress"><span id="levelProgress" style="width:0%"></span></div><p class="sub" id="levelHint" style="margin-top:12px">Complete missions and fund research to advance.</p></div>
+<div style="margin-top:22px"><div class="mission-top"><span class="sub">Mission success rate</span><strong id="successRate">0%</strong></div><div class="progress"><span id="successProgress" style="width:0%"></span></div></div>
+<div style="margin-top:22px"><div class="mission-top"><span class="sub">Total funds earned</span><strong id="earned">$0M</strong></div><div class="mission-top" style="margin-top:10px"><span class="sub">Total funds spent</span><strong id="spent">$0M</strong></div></div></div></div>
+<div class="section-title" id="log"><h2>Operations log</h2><span>AGENCY RECORD</span></div><div class="panel"><div class="mission-top" style="margin-bottom:13px"><div class="sub">A record of important agency events.</div><button class="small-btn" onclick="exportLog()">EXPORT LOG ↓</button></div><div class="log-list" id="logList"></div></div>
+<div class="section-title"><h2>Program settings</h2><span>LOCAL SAVE DATA</span></div><div class="panel"><div class="mission-top"><div><h3>Agency data</h3><div class="sub">Your progress is saved in this browser on this device.</div></div><button class="small-btn" onclick="resetGame()">RESET PROGRAM</button></div></div>
+<div class="footer">MISSION CONTROL SIMULATOR // FICTIONAL SPACE AGENCY // VERSION 1.1</div>
 </main>
 
+<div id="audioConsole"><button id="musicToggle" onclick="toggleMusic()">♫ MUSIC: OFF</button><input id="volumeControl" type="range" min="0" max="100" value="35" aria-label="Music volume"></div>
+
 <script>
-const COST = 10;
-const worlds = {
-  Mercury:{desc:"A scorching rocky world close to the Sun. Extreme temperatures make exploration difficult.",difficulty:3},
-  Venus:{desc:"A world with a dense atmosphere and extreme surface conditions.",difficulty:3},
-  Earth:{desc:"Our home world. The starting point of exploration.",difficulty:1},
-  Moon:{desc:"Our nearest celestial neighbor. A natural first step for human exploration.",difficulty:1},
-  Mars:{desc:"The red planet. A major target for robotic exploration and future expeditions.",difficulty:2},
-  Jupiter:{desc:"A giant planet with powerful storms and a fascinating family of moons.",difficulty:4},
-  Saturn:{desc:"A gas giant famous for its spectacular rings and numerous moons.",difficulty:4},
-  Europa:{desc:"An icy moon of Jupiter and a compelling target in the search for habitable environments.",difficulty:5}
-};
-const ships = [
-  {name:"Pioneer",type:"Orbital spacecraft",range:"Earth and Moon",min:1,description:"Reliable starter vehicle."},
-  {name:"Pathfinder",type:"Deep-space probe",range:"Inner solar system",min:1,description:"Built for robotic exploration."},
-  {name:"Odyssey",type:"Long-range explorer",range:"Outer solar system",min:2,description:"Designed for distant destinations."},
-  {name:"Atlas",type:"Heavy exploration craft",range:"All destinations",min:3,description:"Advanced long-duration spacecraft."}
-];
-const projects = [
-  {id:"engines",name:"Advanced propulsion",desc:"Improves mission success odds.",cost:20},
-  {id:"navigation",name:"Deep-space navigation",desc:"Improves navigation and mission reliability.",cost:20},
-  {id:"robotics",name:"Robotic exploration",desc:"Boosts scientific mission capabilities.",cost:25},
-  {id:"materials",name:"Next-generation materials",desc:"Unlocks advanced spacecraft.",cost:35}
-];
-const defaultState = () => ({
-  funds:100,launched:0,success:0,level:1,earned:0,spent:0,
-  missions:[],research:[],log:[],selected:"Earth",nextId:1
-});
+const COST=10;
+const worlds={
+Mercury:{desc:"A scorching rocky world close to the Sun. Extreme temperatures make exploration difficult.",difficulty:3},
+Venus:{desc:"A world with a dense atmosphere and extreme surface conditions.",difficulty:3},
+Earth:{desc:"Our home world. The starting point of exploration.",difficulty:1},
+Moon:{desc:"Our nearest celestial neighbor. A natural first step for human exploration.",difficulty:1},
+Mars:{desc:"The red planet. A major target for robotic exploration and future expeditions.",difficulty:2},
+Jupiter:{desc:"A giant planet with powerful storms and a fascinating family of moons.",difficulty:4},
+Saturn:{desc:"A gas giant famous for its spectacular rings and numerous moons.",difficulty:4},
+Europa:{desc:"An icy moon of Jupiter and a compelling target in the search for habitable environments.",difficulty:5}};
+const ships=[
+{name:"Pioneer",type:"Orbital spacecraft",range:"Earth and Moon",min:1,description:"Reliable starter vehicle."},
+{name:"Pathfinder",type:"Deep-space probe",range:"Inner solar system",min:1,description:"Built for robotic exploration."},
+{name:"Odyssey",type:"Long-range explorer",range:"Outer solar system",min:2,description:"Designed for distant destinations."},
+{name:"Atlas",type:"Heavy exploration craft",range:"All destinations",min:3,description:"Advanced long-duration spacecraft."}];
+const projects=[
+{id:"engines",name:"Advanced propulsion",desc:"Improves mission success odds.",cost:20},
+{id:"navigation",name:"Deep-space navigation",desc:"Improves navigation and mission reliability.",cost:20},
+{id:"robotics",name:"Robotic exploration",desc:"Boosts scientific mission capabilities.",cost:25},
+{id:"materials",name:"Next-generation materials",desc:"Unlocks advanced spacecraft.",cost:35}];
+const defaultState=()=>({funds:100,launched:0,success:0,level:1,earned:0,spent:0,missions:[],research:[],log:[],selected:"Earth",nextId:1});
 let state;
-try {
-  state = JSON.parse(localStorage.getItem("missionControlSave")) || defaultState();
-} catch(e) { state = defaultState(); }
-
-function save() {
-  localStorage.setItem("missionControlSave",JSON.stringify(state));
-}
-function addLog(message) {
-  const time = new Date().toLocaleString();
-  state.log.unshift({time,message});
-  state.log = state.log.slice(0,50);
-  save();
-}
-function money(n) {return "$"+n+"M";}
-function goTo(id) {
-  document.getElementById(id).scrollIntoView({behavior:"smooth",block:"start"});
-}
-function selectWorld(name) {
-  state.selected=name;
-  document.getElementById("worldName").textContent=name;
-  document.getElementById("worldDescription").textContent=worlds[name].desc;
-  document.querySelectorAll(".planet").forEach(p=>p.classList.toggle("selected",p.dataset.world===name));
-  document.getElementById("destination").value=name;
-  save();
-}
-function chooseDestination() {
-  document.getElementById("destination").value=state.selected;
-  goTo("launch");
-}
-document.querySelectorAll(".planet").forEach(p=>{
-  p.addEventListener("click",()=>selectWorld(p.dataset.world));
-});
+try{state=JSON.parse(localStorage.getItem("missionControlSave"))||defaultState();}catch(e){state=defaultState();}
+function save(){try{localStorage.setItem("missionControlSave",JSON.stringify(state));}catch(e){}}
+function addLog(message){state.log.unshift({time:new Date().toLocaleString(),message});state.log=state.log.slice(0,50);save();}
+function money(n){return "$"+n+"M";}
+function goTo(id){document.getElementById(id).scrollIntoView({behavior:"smooth",block:"start"});}
+function selectWorld(name){if(!worlds[name])return;state.selected=name;document.getElementById("worldName").textContent=name;document.getElementById("worldDescription").textContent=worlds[name].desc;document.querySelectorAll(".planet").forEach(p=>p.classList.toggle("selected",p.dataset.world===name));document.getElementById("destination").value=name;save();}
+function chooseDestination(){document.getElementById("destination").value=state.selected;goTo("launch");}
+document.querySelectorAll(".planet").forEach(p=>p.addEventListener("click",()=>selectWorld(p.dataset.world)));
 document.getElementById("destination").addEventListener("change",e=>selectWorld(e.target.value));
-
-function availableShips() {
-  return ships.filter(s=>state.level>=s.min);
-}
-function renderShips() {
-  const select=document.getElementById("spacecraft");
-  const previous=select.value;
-  select.innerHTML="";
-  availableShips().forEach(s=>{
-    const option=document.createElement("option");
-    option.value=s.name;option.textContent=s.name+" — "+s.type;
-    select.appendChild(option);
-  });
-  if([...select.options].some(o=>o.value===previous))select.value=previous;
-  document.getElementById("fleetList").innerHTML=ships.map(s=>{
-    const unlocked=state.level>=s.min;
-    return `<div class="ship"><div class="ship-top"><strong>${s.name}</strong><span class="tag ${unlocked?"done":"wait"}">${unlocked?"AVAILABLE":"LOCKED"}</span></div><small>${s.type} · Range: ${s.range}</small><small>${unlocked?s.description:"Unlock at technology level "+s.min}</small></div>`;
-  }).join("");
-}
-function launchMission() {
-  const name=document.getElementById("missionName").value.trim();
-  const destination=document.getElementById("destination").value;
-  const type=document.getElementById("missionType").value;
-  const ship=document.getElementById("spacecraft").value;
-  const notice=document.getElementById("launchNotice");
-  notice.classList.add("show");
-  if(!name) {notice.textContent="Enter a mission name before launch.";return;}
-  if(state.funds<COST) {notice.textContent="Insufficient funds. Complete research or missions to earn more.";return;}
-  const id=state.nextId++;
-  state.funds-=COST;state.spent+=COST;state.launched++;
-  const mission={
-    id,name,destination,type,ship,progress:0,status:"In progress",
-    difficulty:worlds[destination].difficulty,
-    duration:Math.max(1,worlds[destination].difficulty)
-  };
-  state.missions.unshift(mission);
-  addLog("LAUNCH: "+name+" departed for "+destination+".");
-  notice.textContent="Launch confirmed. "+name+" is now underway.";
-  document.getElementById("missionName").value="";
-  render();
-}
-function completeMission(id) {
-  const m=state.missions.find(x=>x.id===id);
-  if(!m||m.status!=="In progress")return;
-  let chance=65+(state.level*5)+(state.research.includes("engines")?8:0)+(state.research.includes("navigation")?8:0)+(state.research.includes("robotics")?5:0)-m.difficulty*7;
-  chance=Math.max(15,Math.min(95,chance));
-  const success=Math.random()*100<chance;
-  m.status=success?"Successful":"Unsuccessful";
-  m.progress=100;
-  if(success) {
-    state.success++;
-    state.funds+=20;
-    state.earned+=20;
-    addLog("SUCCESS: "+m.name+" completed its mission. "+money(20)+" reward received.");
-    if(state.success%3===0) {
-      state.level++;
-      addLog("TECHNOLOGY LEVEL INCREASED: Agency reached level "+state.level+".");
-    }
-  } else {
-    addLog("MISSION ENDED: "+m.name+" did not complete its objectives.");
-  }
-  save();render();
-}
-function renderMissions() {
-  const box=document.getElementById("activeMissions");
-  if(!state.missions.length) {
-    box.innerHTML='<div class="empty">No missions yet. Plan your first expedition.</div>';return;
-  }
-  box.innerHTML=state.missions.map(m=>{
-    const done=m.status!=="In progress";
-    return `<div class="mission">
-      <div class="mission-top"><strong>${escapeHTML(m.name)}</strong><span class="tag ${m.status==="Successful"?"done":done?"wait":""}">${m.status.toUpperCase()}</span></div>
-      <small>${m.destination} · ${m.type} · ${m.ship}</small>
-      <div class="progress"><span style="width:${m.progress}%"></span></div>
-      <div class="mission-actions">
-        ${done?'<span class="sub">Mission concluded</span>':`<button class="small-btn" onclick="completeMission(${m.id})">COMPLETE MISSION</button>`}
-      </div>
-    </div>`;
-  }).join("");
-}
-function buyResearch(id) {
-  const project=projects.find(p=>p.id===id);
-  if(!project||state.research.includes(id))return;
-  if(state.funds<project.cost) {alert("Not enough funds for this research project.");return;}
-  state.funds-=project.cost;state.spent+=project.cost;
-  state.research.push(id);
-  addLog("RESEARCH COMPLETED: "+project.name+".");
-  if(id==="materials"&&state.level<3) {
-    state.level=3;
-    addLog("ADVANCED SPACECRAFT UNLOCKED.");
-  }
-  save();render();
-}
-function renderResearch() {
-  document.getElementById("researchList").innerHTML=projects.map(p=>{
-    const bought=state.research.includes(p.id);
-    return `<div class="research-item"><div><strong>${p.name}</strong><p>${p.desc}</p></div><button class="small-btn" ${bought?"disabled":""} onclick="buyResearch('${p.id}')">${bought?"COMPLETED":money(p.cost)}</button></div>`;
-  }).join("");
-}
-function renderStats() {
-  document.getElementById("funds").textContent=money(state.funds);
-  document.getElementById("launched").textContent=state.launched;
-  document.getElementById("success").textContent=state.success;
-  document.getElementById("level").textContent=state.level;
-  document.getElementById("earned").textContent=money(state.earned);
-  document.getElementById("spent").textContent=money(state.spent);
-  document.getElementById("successRate").textContent=state.launched?Math.round(state.success/state.launched*100)+"%":"0%";
-  document.getElementById("successProgress").style.width=(state.launched?state.success/state.launched*100:0)+"%";
-  document.getElementById("levelLabel").textContent="Level "+state.level;
-  document.getElementById("levelProgress").style.width=(state.success%3)/3*100+"%";
-  document.getElementById("levelHint").textContent=(3-state.success%3)+" more successful mission(s) until the next level.";
-  document.getElementById("launchCost").textContent=money(COST);
-}
-function renderLog() {
-  const box=document.getElementById("logList");
-  if(!state.log.length) {
-    box.innerHTML='<div class="empty">No operations recorded yet.</div>';return;
-  }
-  box.innerHTML=state.log.map(item=>`<div class="log-entry"><b>${escapeHTML(item.time)}</b><br>${escapeHTML(item.message)}</div>`).join("");
-}
-function escapeHTML(str) {
-  return String(str).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-function render() {
-  renderStats();renderShips();renderMissions();renderResearch();renderLog();save();
-}
-function exportLog() {
-  const content=state.log.map(x=>x.time+" — "+x.message).join("\n")||"No operations recorded.";
-  const blob=new Blob(["MISSION CONTROL OPERATIONS LOG\n\n"+content],{type:"text/plain"});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");a.href=url;a.download="mission-control-log.txt";a.click();
-  URL.revokeObjectURL(url);
-}
-function resetGame() {
-  if(!confirm("Reset your entire space program? This will erase saved missions, funds, and research."))return;
-  state=defaultState();
-  addLog("NEW AGENCY PROGRAM INITIALIZED.");
-  selectWorld("Earth");
-  render();
-}
-if(!state.log.length)addLog("MISSION CONTROL ONLINE. Agency program initialized.");
-selectWorld(state.selected||"Earth");
-render();
-</script>
-</body>
-</html>
-# mission-control
+function availableShips(){return ships.filter(s=>state.level>=s.min);}
+function renderShips(){const select=document.getElementById("spacecraft"),previous=select.value;select.innerHTML="";availableShips().forEach(s=>{const o=document.createElement("option");o.value=s.name;o.textContent=s.name+" — "+s.type;select.appendChild(o);});if([...select.options].some(o=>o.value===previous))select.value=previous;document.getElementById("fleetList").innerHTML=ships.map(s=>{const unlocked=state.level>=s.min;return `<div class="ship"><div class="ship-top"><strong>${s.name}</strong><span class="tag ${unlocked?"done":"wait"}">${unlocked?"AVAILABLE":"LOCKED"}</span></div><small>${s.type} · Range: ${s.range}</small><small>${unlocked?s.description:"Unlock at technology level "+s.min}</small></div>`;}).join("");}
+function launchMission(){
+const name=document.getElementById("missionName").value.trim(),destination=document.getElementById("destination").value,type=document.getElementById("missionType").value,ship=document.getElementById("spacecraft").value,notice=document.getElementById("launchNotice");
+notice.classList.add("show");
+if(!name){notice.textContent="Enter a mission name before launch.";return;}
+if(state.funds<COST){notice.textContent="Insufficient funds. Complete research or missions to earn more.";return;}
+const id=state.nextId++;
+state.funds-=COST;state.spent+=COST;state.launched++;
+state.missions.unshift({id,name,destination,type,ship,progress:0,status:"In progress",difficulty:worlds[destination].difficulty});
+addLog("LAUNCH: "+name+" departed for "+destination+".");
+notice.textContent="La
